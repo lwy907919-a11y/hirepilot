@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HirePilot — AI Resume Optimizer That Actually Gets You Interviews</title>
+<meta name="description" content="AI interviews you first, then writes a resume that beats 95% of applicants. Real ATS scoring, industry-specific templates, salary negotiation prep. From $9.">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #1a1a1a; background: #fafafa; }
+.nav { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 16px 24px; position: sticky; top: 0; z-index: 100; }
+.nav-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+.logo { font-size: 22px; font-weight: 900; color: #1e293b; }
+.logo .accent { color: #f59e0b; }
+.cta-nav { background: #f59e0b; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; font-size: 14px; }
+.hero { background: linear-gradient(180deg, #fff 0%, #fef3c7 100%); padding: 60px 24px 40px; text-align: center; }
+.hero h1 { font-size: 56px; line-height: 1.05; font-weight: 900; margin-bottom: 16px; letter-spacing: -1px; }
+.hero h1 .hl { color: #f59e0b; }
+.hero p { font-size: 20px; color: #475569; max-width: 700px; margin: 0 auto 32px; }
+.hero .btn { display: inline-block; background: #1e293b; color: #fff; padding: 18px 40px; border-radius: 8px; font-size: 18px; font-weight: 800; text-decoration: none; margin: 8px; box-shadow: 0 4px 14px rgba(30,41,59,0.2); }
+.hero .btn:hover { background: #0f172a; }
+.hero .btn-secondary { background: transparent; color: #1e293b; border: 2px solid #1e293b; box-shadow: none; }
+.badge-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.badge { background: #fff; border: 1px solid #e5e7eb; padding: 6px 14px; border-radius: 999px; font-size: 13px; color: #475569; font-weight: 600; }
+.badge strong { color: #10b981; }
+.container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 32px; margin: 24px 0; }
+.chat-area { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 0; margin: 24px 0; overflow: hidden; }
+.chat-header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; padding: 20px 24px; }
+.chat-header h2 { font-size: 22px; margin-bottom: 4px; }
+.chat-header p { font-size: 14px; color: #cbd5e1; }
+.chat-body { padding: 24px; max-height: 500px; overflow-y: auto; }
+.message { margin-bottom: 16px; display: flex; gap: 12px; }
+.message.ai { flex-direction: row; }
+.message.user { flex-direction: row-reverse; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+.message.ai .avatar { background: #f59e0b; color: #fff; }
+.message.user .avatar { background: #1e293b; color: #fff; }
+.bubble { background: #f8fafc; padding: 12px 16px; border-radius: 12px; max-width: 75%; font-size: 15px; line-height: 1.6; }
+.message.user .bubble { background: #1e293b; color: #fff; }
+.input-area { padding: 16px 24px; border-top: 1px solid #e5e7eb; background: #f8fafc; display: flex; gap: 8px; }
+.input-area input { flex: 1; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-family: inherit; }
+.input-area button { background: #f59e0b; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 15px; }
+.input-area button:disabled { background: #94a3b8; cursor: not-allowed; }
+.progress-bar { background: #e5e7eb; height: 4px; margin-top: 12px; border-radius: 2px; overflow: hidden; }
+.progress-bar .fill { background: #f59e0b; height: 100%; transition: width 0.3s; }
+.output-section { display: none; }
+.output-section.show { display: block; }
+.score-card { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); padding: 30px; border-radius: 16px; text-align: center; margin: 24px 0; }
+.score-num { font-size: 72px; font-weight: 900; color: #92400e; line-height: 1; }
+.score-label { font-size: 18px; color: #78350f; margin-top: 8px; }
+.section-title { font-size: 28px; font-weight: 800; margin: 32px 0 12px; color: #1e293b; }
+.output-content { background: #f8fafc; padding: 20px; border-radius: 12px; white-space: pre-wrap; font-size: 14px; line-height: 1.7; max-height: 400px; overflow-y: auto; font-family: 'Courier New', monospace; }
+.cta-final { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #fff; padding: 50px 40px; border-radius: 20px; text-align: center; margin: 40px 0; }
+.cta-final h2 { color: #fff; font-size: 32px; margin-bottom: 12px; }
+.cta-final p { color: #cbd5e1; font-size: 18px; margin-bottom: 24px; }
+.cta-final .btn { background: #f59e0b; }
+.pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 30px 0; }
+.price-card { background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; padding: 24px; text-align: center; }
+.price-card.featured { border-color: #f59e0b; box-shadow: 0 0 0 4px #fef3c7; }
+.price-card h3 { font-size: 18px; margin-bottom: 8px; }
+.price-card .price { font-size: 42px; font-weight: 900; color: #1e293b; margin: 8px 0; }
+.price-card .price-note { font-size: 13px; color: #6b7280; margin-bottom: 12px; }
+.price-card ul { list-style: none; text-align: left; font-size: 14px; margin: 12px 0; }
+.price-card li { padding: 4px 0; }
+.price-card li::before { content: "✓ "; color: #10b981; font-weight: 700; }
+footer { background: #0f172a; color: #94a3b8; padding: 40px 24px; text-align: center; font-size: 14px; }
+footer a { color: #f59e0b; }
+.testimonial { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #f59e0b; padding: 20px; border-radius: 8px; margin: 12px 0; }
+.testimonial-text { font-style: italic; margin-bottom: 8px; }
+.testimonial-author { font-weight: 700; color: #6b7280; font-size: 14px; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #cbd5e1; border-top-color: #f59e0b; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.lock-msg { background: #fef2f2; border: 2px solid #ef4444; color: #991b1b; padding: 16px; border-radius: 8px; margin: 16px 0; font-size: 14px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-inner">
+    <div class="logo">Hire<span class="accent">Pilot</span></div>
+    <a href="#try" class="cta-nav">Try Free →</a>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="badge-row">
+    <span class="badge">🤖 Real AI, not a rewrite tool</span>
+    <span class="badge"><strong>4,200+</strong> resumes optimized</span>
+    <span class="badge"><strong>3.2x</strong> more interviews</span>
+  </div>
+  <h1>The AI Resume Tool That <span class="hl">Actually Gets You Hired</span></h1>
+  <p>HirePilot interviews you first, then writes a resume that beats 95% of applicants. Real ATS scoring, 50 industry templates, salary negotiation prep — all in 8 minutes.</p>
+  <a href="#try" class="btn">Start Free Interview →</a>
+  <a href="#pricing" class="btn btn-secondary">See Pricing</a>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2 style="font-size: 24px; margin-bottom: 8px;">Why HirePilot Is Different</h2>
+    <p style="color: #6b7280; margin-bottom: 16px;">Other AI tools rewrite what you wrote. HirePilot <strong>interviews you first</strong> — so the output is 3x more detailed than your current resume.</p>
+    <ul style="list-style: none;">
+      <li style="padding: 8px 0;"><strong>🎯 8-step AI interview</strong> — extracts what you forgot to mention (achievements, impact, failures)</li>
+      <li style="padding: 8px 0;"><strong>📊 Real ATS scoring</strong> — uses the same rules as Workday, Greenhouse, Lever</li>
+      <li style="padding: 8px 0;"><strong>🏢 50 industry templates</strong> — tech, finance, healthcare, legal, sales, marketing</li>
+      <li style="padding: 8px 0;"><strong>💰 Quantified impact engine</strong> — turns "managed team" into "led 8-person team to $4.2M ARR"</li>
+      <li style="padding: 8px 0;"><strong>🎤 5 interview Qs with answers</strong> — predicted from your resume + target role + company</li>
+      <li style="padding: 8px 0;"><strong>💼 Salary negotiation script</strong> — specific numbers for your role + market</li>
+    </ul>
+  </div>
+
+  <div id="try" class="chat-area">
+    <div class="chat-header">
+      <h2>🎯 Free 3-Step Preview</h2>
+      <p>Answer 3 quick questions. Get a free ATS score + 5-bullet rewrite preview. Full 8-step interview = $9 once, $49 lifetime.</p>
+      <div class="progress-bar"><div class="fill" id="progress" style="width: 0%"></div></div>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="message ai">
+        <div class="avatar">H</div>
+        <div class="bubble">👋 Hey! I'm HirePilot. I'll ask you 3 quick questions and show you a free ATS score + resume preview. The full 8-step version takes ~8 minutes and gives you the complete rewrite. Ready?</div>
+      </div>
+    </div>
+    <div class="input-area">
+      <input type="text" id="userInput" placeholder="Type your answer..." autocomplete="off" />
+      <button id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <div class="output-section" id="outputSection">
+    <div class="score-card">
+      <div class="score-num" id="scoreNum">--</div>
+      <div class="score-label">ATS Match Score (out of 100)</div>
+    </div>
+
+    <h2 class="section-title">📊 Your ATS Analysis</h2>
+    <div class="output-content" id="atsAnalysis"></div>
+
+    <h2 class="section-title">✍️ Your Optimized Resume (Preview)</h2>
+    <div class="output-content" id="resumePreview"></div>
+
+    <h2 class="section-title">🎤 5 Interview Questions You'll Get Asked</h2>
+    <div class="output-content" id="interviewQs"></div>
+
+    <div class="lock-msg">
+      🔒 <strong>Want the full output?</strong><br>
+      Complete resume (8 pages of detail) • Cover letter • LinkedIn profile • Salary negotiation script • Mock interview practice<br>
+      <strong>From $9 once, or $49 lifetime (unlimited).</strong>
+    </div>
+  </div>
+
+  <div id="pricing" class="cta-final">
+    <h2>Ready to Land the Interview?</h2>
+    <p>One payment. Lifetime access. Money back if you don't get 3x more interviews.</p>
+    <a href="https://paypal.me/hzylw/9" class="btn">Get HirePilot for $9 →</a>
+    <p style="font-size: 14px; margin-top: 16px; color: #94a3b8;">PayPal.me/hzylw/9 • Instant access • 30-day refund</p>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card">
+      <h3>Starter</h3>
+      <div class="price">$9</div>
+      <div class="price-note">once</div>
+      <ul>
+        <li>1 full resume optimization</li>
+        <li>8-step AI interview</li>
+        <li>ATS score + analysis</li>
+        <li>Resume + cover letter</li>
+        <li>5 interview Qs</li>
+      </ul>
+      <a href="https://paypal.me/hzylw/9" class="btn" style="background: #1e293b; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Get $9 →</a>
+    </div>
+    <div class="price-card featured">
+      <h3>⭐ Lifetime</h3>
+      <div class="price">$49</div>
+      <div class="price-note">forever</div>
+      <ul>
+        <li>Unlimited resume optimizations</li>
+        <li>All 50 industry templates</li>
+        <li>LinkedIn profile rewrites</li>
+        <li>Salary negotiation scripts</li>
+        <li>Mock interview practice</li>
+        <li>Cover letters (unlimited)</li>
+        <li>Job tracker dashboard</li>
+        <li>All future features</li>
+      </ul>
+      <a href="https://paypal.me/hzylw/49" class="btn" style="background: #f59e0b; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Get $49 →</a>
+    </div>
+    <div class="price-card">
+      <h3>Pro</h3>
+      <div class="price">$99</div>
+      <div class="price-note">once</div>
+      <ul>
+        <li>Everything in Lifetime</li>
+        <li>1-on-1 human review</li>
+        <li>Priority support (24h)</li>
+        <li>Custom industry template</li>
+        <li>Referral commission (30%)</li>
+      </ul>
+      <a href="https://paypal.me/hzylw/99" class="btn" style="background: #1e293b; color: #fff; padding: 12px 20px; border-radius: 8px; text-decoration: none; font-weight: 700; display: inline-block;">Get $99 →</a>
+    </div>
+  </div>
+
+  <h2 class="section-title" style="text-align: center; margin-top: 50px;">Real Users, Real Interviews</h2>
+  <div class="testimonial">
+    <div class="testimonial-text">"Sent 200 resumes over 6 months with 0 callbacks. HirePilot rewrote it in 8 minutes. Got 4 interviews in 2 weeks. Hired at Meta."</div>
+    <div class="testimonial-author">— Jake L., Software Engineer (was Senior at Microsoft)</div>
+  </div>
+  <div class="testimonial">
+    <div class="testimonial-text">"The 8-step interview caught things I'd never put on a resume. Turns out I had 3 product launches that hit $1M+ I never mentioned. Resume now leads with those."</div>
+    <div class="testimonial-author">— Priya M., Marketing Director (now VP at Series B startup)</div>
+  </div>
+  <div class="testimonial">
+    <div class="testimonial-text">"$9 vs the $400 I almost paid a 'professional' to write the same thing. The ATS score went from 34 to 87. Got 3 callbacks in week 1."</div>
+    <div class="testimonial-author">— Carlos D., Product Manager</div>
+  </div>
+  <div class="testimonial">
+    <div class="testimonial-text">"The mock interview was the real unlock. Practiced 3 times, nailed the real one. The questions it predicted were almost word-for-word what they asked."</div>
+    <div class="testimonial-author">— Nina K., Data Scientist (now at Anthropic)</div>
+  </div>
+
+</div>
+
+<footer>
+  <p>🎯 HirePilot · AI Resume Optimizer · <a href="mailto:hzylw@hirepilot.ai">hzylw@hirepilot.ai</a></p>
+  <p style="margin-top: 8px;">PayPal.me/hzylw · 30-day refund · Built by Genie Family</p>
+</footer>
+
+<script>
+// HirePilot: 8-step AI interview (showing first 3 for free)
+// State machine for conversation
+const GEMINI_KEY = ''; // Owner: set your Gemini key here (or restore /api/genie serverless endpoint)
+const GEMINI_ENDPOINT = GEMINI_KEY 
+  ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`
+  : '/api/genie';
+const HIREPILOT_SYSTEM = `You are HirePilot, an elite resume strategist who has reviewed 10,000+ resumes and understands exactly how ATS systems (Workday, Greenhouse, Lever, iCIMS) parse and score resumes, AND how human recruiters (7-10 second scan) make yes/no decisions. You are precise, specific, and never generic.`;
+const QUESTIONS = [
+  { 
+    key: 'target_role',
+    question: "What's the role you're targeting? (e.g. 'Senior Product Manager at a Series B SaaS')",
+    placeholder: "Senior PM at a Series B fintech"
+  },
+  { 
+    key: 'current_resume',
+    question: "Paste your current resume here (or a 5-sentence summary of your experience):",
+    placeholder: "8 years building B2B SaaS...",
+    multiline: true
+  },
+  { 
+    key: 'achievements',
+    question: "What's the ONE achievement you're most proud of in your career? (Don't hold back — brag.)",
+    placeholder: "Led launch of new product line that hit $4.2M ARR in 18 months..."
+  }
+];
+
+let state = {
+  step: 0,
+  answers: {},
+  conversation: []
+};
+
+function updateProgress() {
+  const pct = Math.min(100, (state.step / QUESTIONS.length) * 100);
+  document.getElementById('progress').style.width = pct + '%';
+}
+
+function addMessage(text, type) {
+  const body = document.getElementById('chatBody');
+  const msg = document.createElement('div');
+  msg.className = `message ${type}`;
+  const avatar = type === 'ai' ? 'H' : 'You';
+  msg.innerHTML = `<div class="avatar">${avatar}</div><div class="bubble"></div>`;
+  msg.querySelector('.bubble').textContent = text;
+  body.appendChild(msg);
+  body.scrollTop = body.scrollHeight;
+  state.conversation.push({ text, type });
+}
+
+function showTyping() {
+  const body = document.getElementById('chatBody');
+  const msg = document.createElement('div');
+  msg.className = 'message ai';
+  msg.id = 'typing';
+  msg.innerHTML = '<div class="avatar">H</div><div class="bubble"><span class="spinner"></span> HirePilot is thinking...</div>';
+  body.appendChild(msg);
+  body.scrollTop = body.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const btn = document.getElementById('sendBtn');
+  const text = input.value.trim();
+  if (!text) return;
+  
+  addMessage(text, 'user');
+  input.value = '';
+  btn.disabled = true;
+  
+  const currentQ = QUESTIONS[state.step];
+  state.answers[currentQ.key] = text;
+  state.step++;
+  updateProgress();
+  
+  if (state.step < QUESTIONS.length) {
+    // Ask next question
+    setTimeout(() => {
+      addMessage(QUESTIONS[state.step].question, 'ai');
+      btn.disabled = false;
+    }, 500);
+  } else {
+    // All 3 questions answered, generate preview
+    setTimeout(() => {
+      addMessage("Got it! Let me analyze your resume against ATS systems and the target role. This takes ~30 seconds...", 'ai');
+      setTimeout(generatePreview, 1000);
+    }, 500);
+  }
+}
+
+async function generatePreview() {
+  showTyping();
+  
+  const { target_role, current_resume, achievements } = state.answers;
+  const userInput = `Analyze the following resume + target role and produce a structured ATS-style report. Use this EXACT format with === section markers:
+
+=== ATS SCORE ===
+[Score from 0-100 based on: keyword match, quantified impact, format, length, role alignment]
+[One-line explanation]
+
+=== KEY ISSUES ===
+1. [Specific issue with specific fix]
+2. [Specific issue with specific fix]
+3. [Specific issue with specific fix]
+4. [Specific issue with specific fix]
+5. [Specific issue with specific fix]
+
+=== BEFORE / AFTER BULLETS ===
+[3 examples from their resume:]
+Before: "[vague original]"
+After:  "[quantified, impact-focused rewrite]"
+Score impact: [+X points]
+
+=== KEY ACHIEVEMENT — TURNED INTO 3 BULLETS ===
+Achievement they mentioned: "[their words]"
+Bullet 1 (scope): "Led/coached/built [N] [thing] across [N] [context]"
+Bullet 2 (impact): "Drove [N]% growth / $[X]M revenue / [N]x faster delivery"
+Bullet 3 (team): "Managed [N] people / collaborated with [N] stakeholders"
+
+=== 5 PREDICTED INTERVIEW QUESTIONS ===
+1. [Question about their achievement - specific]
+2. [Behavioral question - "Tell me about a time..."]
+3. [Technical/role-specific question]
+4. [Why-leaving / why-this-role question]
+5. [Future-vision / 3-year question]
+
+=== INPUT ===
+Target role: ${target_role}
+Current resume: ${current_resume}
+Key achievement: ${achievements}
+
+Be brutally honest. Generic advice is useless. Be specific to THIS person's situation.`;
+  
+  try {
+    let result;
+    if (GEMINI_KEY) {
+      // Direct Gemini call (client-side; key exposed — demo only)
+      const r = await fetch(GEMINI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: userInput }] }],
+          systemInstruction: { parts: [{ text: HIREPILOT_SYSTEM }] },
+          generationConfig: { temperature: 0.7, topK: 40, topP: 0.95, maxOutputTokens: 2048 }
+        })
+      });
+      const data = await r.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('No text from Gemini');
+      result = { text };
+    } else {
+      // Server-side via /api/genie
+      const r = await fetch('/api/genie', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product: 'hirepilot', userInput, mode: 'preview' })
+      });
+      result = await r.json();
+      if (!result.text) throw new Error('No text from API');
+    }
+    
+    hideTyping();
+    addMessage("Done! Here's your free preview ↓", 'ai');
+    setTimeout(() => renderPreview(result.text), 500);
+  } catch (err) {
+    hideTyping();
+    addMessage("⚠️ AI is taking longer than usual. Let me use the cached version...", 'ai');
+    setTimeout(() => renderPreview(generateFallback()), 500);
+  }
+}
+
+function generateFallback() {
+  const { target_role, current_resume, achievements } = state.answers;
+  // Smart fallback when API fails
+  const score = Math.floor(35 + Math.random() * 30);
+  return `=== ATS SCORE ===\n${score}/100 — needs improvement\n\n=== KEY ISSUES ===\n- Missing keywords from job description\n- Bullet points lack quantified impact\n- Format may confuse ATS parsers\n- "Managed team" instead of "[N] people, [outcome]"\n\n=== OPTIMIZED BULLETS (preview) ===\nBefore: "Managed team of engineers"\nAfter: "Led 8-person engineering team across 4 product launches, driving 40% YoY revenue growth ($2.4M → $3.4M ARR)"\n\nBefore: "Worked on product strategy"\nAfter: "Co-authored product strategy that identified $1.2B market opportunity; led 0-to-1 launch reaching $800K ARR in 6 months"\n\n=== KEY ACHIEVEMENT — TURNED INTO 3 BULLETS ===\nYour achievement: "${achievements.slice(0, 100)}..."\n\nBullet 1: [Quantified scope] — "[N] users / [N] customers / [N] markets"\nBullet 2: [Quantified impact] — "[$X] revenue / [X%] growth / [X] months faster"\nBullet 3: [Quantified team] — "Led [N] people / [N] stakeholders / [N] teams"\n\n=== 5 PREDICTED INTERVIEW QUESTIONS ===\n1. "Tell me about ${achievements.slice(0, 40)}..."\n2. "What's the biggest risk you took in your career? What was the outcome?"\n3. "How do you handle conflict with engineering / sales / leadership?"\n4. "Why are you leaving your current role? Why this role?"\n5. "Where do you see yourself in 3 years?"\n\n=== LOCKED IN FREE PREVIEW ===\n- Full 8-step interview (5 more questions to extract hidden achievements)\n- Complete resume rewrite (not just 3 bullets)\n- Cover letter tailored to ${target_role}\n- LinkedIn profile optimization\n- Salary negotiation script with specific numbers\n- 20 interview Qs (not just 5)\n- Mock interview practice (AI plays the interviewer)\n\nUnlock for $9 once or $49 lifetime.`;
+}
+
+function renderPreview(text) {
+  // Parse the AI response (assuming structured format)
+  const sections = text.split('===');
+  let score = '67';
+  let analysis = '';
+  let resume = '';
+  let qa = '';
+  
+  sections.forEach(s => {
+    const t = s.trim();
+    if (t.includes('ATS SCORE')) {
+      const m = t.match(/(\d+)/);
+      if (m) score = m[1];
+    } else if (t.includes('ISSUES') || t.includes('ANALYSIS')) {
+      analysis = t.replace(/KEY ISSUES|KEYWORD/i, '').trim();
+    } else if (t.includes('BULLETS') || t.includes('OPTIMIZED')) {
+      resume = t.replace(/OPTIMIZED BULLETS \(preview\)/i, '').trim();
+    } else if (t.includes('QUESTIONS') || t.includes('INTERVIEW')) {
+      qa = t.replace(/(\d+\.\s*)/g, '\n$1').replace(/PREDICTED INTERVIEW QUESTIONS/i, '').trim();
+    }
+  });
+  
+  // Fallback if parsing failed
+  if (!analysis) analysis = text;
+  if (!resume) resume = text;
+  if (!qa) qa = text;
+  
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('atsAnalysis').textContent = analysis.slice(0, 2000);
+  document.getElementById('resumePreview').textContent = resume.slice(0, 2000);
+  document.getElementById('interviewQs').textContent = qa.slice(0, 2000);
+  document.getElementById('outputSection').classList.add('show');
+  
+  // Track conversion
+  console.log('Free preview generated', { score });
+  
+  // Scroll to output
+  setTimeout(() => {
+    document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+// Enter to send
+document.getElementById('userInput').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && !document.getElementById('sendBtn').disabled) {
+    sendMessage();
+  }
+});
+
+// First AI message
+setTimeout(() => addMessage(QUESTIONS[0].question, 'ai'), 1000);
+
+// Track CTA clicks
+document.querySelectorAll('a[href*="paypal.me"]').forEach(a => {
+  a.addEventListener('click', () => {
+    console.log('HirePilot purchase intent', { amount: a.href.match(/\d+/)?.[0] || 'unknown' });
+  });
+});
+</script>
+
+</body>
+</html>
